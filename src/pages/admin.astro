@@ -464,6 +464,9 @@
               body: JSON.stringify({ password: input.value }),
             });
             if (response.status === 401) throw new Error("Forkert kodeord.");
+            if (response.status === 429) {
+              throw new Error("For mange forkerte forsøg. Login er spærret i 15 minutter.");
+            }
             if (response.status === 503) throw new Error("Admin er ikke sat op på serveren (ADMIN_PASSWORD mangler).");
             if (!response.ok) throw new Error(`Noget gik galt (fejl ${response.status}).`);
             const data = (await response.json()) as { token?: unknown };

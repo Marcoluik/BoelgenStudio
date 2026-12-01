@@ -35,14 +35,20 @@ function passwordMatches(candidate: string, password: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-/**
- * Tjekker kodeordet og udsteder et token.
- * Returnerer 503-svaret, hvis admin ikke er sat op, og null ved forkert kodeord.
- */
-export function login(candidate: unknown): { token: string; expiresAt: number } | Response | null {
+/** false, når ADMIN_PASSWORD mangler eller er for kort: så er admin lukket helt. */
+export function adminConfigured(): boolean {
+  return adminPassword() !== null;
+}
+
+export function checkPassword(candidate: unknown): boolean {
   const password = adminPassword();
-  if (!password) return notConfigured();
-  if (typeof candidate !== "string" || !passwordMatches(candidate, password)) return null;
+  return password !== null && typeof candidate === "string" && passwordMatches(candidate, password);
+}
+
+/** Udsteder et token. Kald kun efter checkPassword har sagt ja. */
+export function issueToken(): { token: string; expiresAt: number } {
+  const password = adminPassword();
+  if (!password) throw new Error("ADMIN_PASSWORD er ikke sat");
 
   const expiresAt = Date.now() + TOKEN_LIFETIME_MS;
   const expiry = String(expiresAt);

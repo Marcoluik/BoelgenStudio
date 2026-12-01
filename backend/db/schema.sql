@@ -57,3 +57,14 @@ CREATE TABLE order_items (
 
 CREATE INDEX orders_status_created_idx ON orders (status, created_at DESC);
 CREATE INDEX order_items_order_idx ON order_items (order_id);
+
+-- Loginforsøg til /admin. Bruges til at spærre for gentagne gæt på adgangskoden.
+CREATE TABLE admin_login_attempts (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  ip           text NOT NULL,
+  -- Forsøget gemmes som forkert og rettes til rigtigt, hvis kodeordet passede
+  success      boolean NOT NULL DEFAULT false,
+  attempted_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX admin_login_attempts_recent_idx ON admin_login_attempts (attempted_at DESC);
